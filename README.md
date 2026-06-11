@@ -85,7 +85,7 @@ Kluczowe funkcjonalności Detektora:
 - **Detekcja i śledzenie**: Uruchomienie modelu `yolov8m.pt` w trybie śledzenia (`model.track(...)`) — każdy pojazd otrzymuje unikalny identyfikator (track_id) dla śledzenia jego ruchu
 - **Zliczanie pojazdów**: Automatyczne liczenie pojazdów przekraczających wirtualną linię poprzeczną (zdefiniowaną punktami `lane_a` i `lane_b`)
 - **Agregacja danych**: Zbieranie statystyk przez 10 minut i wysyłanie zagregowanych wyników do backendu przez HTTP POST z bezpiecznym nagłówkiem autoryzacji
-- **Logowanie i monitowanie**: Prowadzenie szczegółowych logów operacyjnych pozwalających na diagnozę problemów w przypadku awarii
+- **Logowanie i monitorowanie**: Prowadzenie szczegółowych logów operacyjnych pozwalających na diagnozę problemów w przypadku awarii
 
 **Czytniki strumienia:**
 
@@ -191,7 +191,7 @@ Dostępne widoki oferują wielopoziomową hierarchię nawigacji:
 | `/analysis/[year]/[month]/[day]` | `Day`        | Analiza dzienna — szczegółowe wykresy z rozdzielczością 10-minutowych interwałów |
 | `/help`                          | `Help`       | Strona pomocy i dokumentacji dla użytkowników końcowych |
 
-Frontend komunikuje się z backendem poprzez bezpieczne HTTPS żądania, zawsze dołączając token JWT z Keycloaka. Aplikacja automatycznie odświeża token przed jego wygaśnięciem, co eliminuje niespodziewane wylogowania użytkownika.
+Frontend komunikuje się z backendem poprzez bezpieczne żądania HTTPS, zawsze dołączając token JWT z Keycloaka. Aplikacja automatycznie odświeża token przed jego wygaśnięciem, co eliminuje niespodziewane wylogowania użytkownika.
 
 **Kluczowe biblioteki:**
 
@@ -202,7 +202,7 @@ Frontend wykorzystuje popularne i dobrze utrzymywane biblioteki open-source:
 | `next`        | 16.1.1 | Framework SSR/CSR umożliwiający szybkie ładowanie stron i SEO |
 | `react`       | 19.2.3 | Biblioteka UI React — fundacja aplikacji |
 | `keycloak-js` | 26.2.1 | Integracja z systemem autoryzacji Keycloak (OIDC) |
-| `hls.js`      | 1.6.15 | Odtwarzacz HLS — fallback dla browsers bez natywnego wsparcia dla HLS |
+| `hls.js`      | 1.6.15 | Odtwarzacz HLS — fallback dla przeglądarek bez natywnego wsparcia dla HLS |
 | `recharts`    | 3.6.0  | Biblioteka wykresów liniowych i słupkowych — responsywna, łatwa w konfiguracji |
 | `axios`       | 1.13.2 | HTTP client — wysyłanie żądań do backendu z automatycznym obsługiwaniem błędów |
 
@@ -266,7 +266,7 @@ NGINX Ingress Controller pełni rolę reverse proxy'a kierującego cały ruch pr
 | ---------------- | ------------------ | ---- | ---- |
 | `/api/(.*)`      | `backend-service`  | 5000 | Żądania API dla detektora i frontendu |
 | `/keycloak/(.*)` | `keycloak-service` | 8080 | Serwer Keycloaka do zarządzania użytkownikami |
-| `/(.*)`          | `frontend-service` | 3000 | Domyślna ruta — aplikacja webowa |
+| `/(.*)`          | `frontend-service` | 3000 | Domyślna ścieżka — aplikacja webowa |
 
 Certyfikat TLS dla domeny `verstappi.pl` jest automatycznie wystawiany i odnawiany przez **cert-manager** z użyciem ClusterIssuer `letsencrypt-prod`. To oznacza że system automatycznie obsługuje cały proces uzyskiwania certyfikatu, konfiguracji HTTPS i odnowienia go na 30 dni przed wygaśnięciem — administrator nie musi nic robić ręcznie.
 
@@ -294,7 +294,7 @@ To podejście zapewnia bardzo wysoką szybkość działania — modele YOLO mog�
 
 ### Warianty YOLOv8
 
-Ultralytics oferuje pięć rozmiarów modelu o rosnącej złożoności, pozwalając deweloperom na wybór optymalnego balancsu między dokładnością a szybkością dla ich konkretnego przypadku użycia:
+Ultralytics oferuje pięć rozmiarów modelu o rosnącej złożoności, pozwalając deweloperom na wybór optymalnego balansu między dokładnością a szybkością dla ich konkretnego przypadku użycia:
 
 | Wariant    | Plik         | Parametry | GFLOPs | mAP50-95 (COCO) | Prędkość (A100, ms) | Zastosowanie |
 | ---------- | ------------ | --------- | ------ | --------------- | ------------------- | ------------ |
@@ -332,7 +332,7 @@ Największy i najdokładniejszy wariant — zbliżony do state-of-the-art na ben
 
 Projekt przetwarza strumień HLS z kamery drogowej (docelowo ~25 FPS, czyli 25 klatek na sekundę). Model musi spełnić kilka wymagań:
 
-1. **Śledzić pojazdy między klatkami (persist tracking)** — każdy pojazd musi być identyfikowany konsystentnie aby możliwe było zrozumienie kierunku ruchu (wjazd vs wyjazd)
+1. **Śledzić pojazdy między klatkami (persist tracking)** — każdy pojazd musi być identyfikowany aby możliwe było zrozumienie kierunku ruchu (wjazd vs wyjazd)
 2. **Klasyfikować 4 klasy obiektów (2, 3, 5, 7 z COCO)** — samochody, motocykle, autobusy i ciężarówki
 3. **Działać w sposób ciągły bez degradacji pamięci** — system musi działać 24/7 bez wycieku pamięci
 
@@ -372,7 +372,7 @@ class Traffic(Document):
     trucksOut     = IntField(required=True)       # liczba ciężarówek wyjeżdżających
 ```
 
-Ta kolekcja zawiera najpełne dane i pozwala na analizę z największą rozdzielczością czasową. Dla jednego roku to ~52560 dokumentów (365 dni × 24 godziny × 6 interwałów 10-minutowych).
+Ta kolekcja zawiera najpełniejsze dane i pozwala na analizę z największą rozdzielczością czasową. Dla jednego roku to ~52560 dokumentów (365 dni × 24 godziny × 6 interwałów 10-minutowych).
 
 ### `DailyTraffic` — agregat dobowy
 
@@ -606,16 +606,12 @@ export function HlsPlayer({ src }: { src: string }) {
 }
 ```
 
-Komponencie automatycznie:
+Komponent automatycznie:
 - Wybiera optymalną metodę wyświetlania na podstawie przeglądarki użytkownika
 - Obsługuje restart gdy URL strumienia się zmieni
 - Czyści zasoby i unsubscribe z event'ów przy unmount
 - Wyświetla kontrolki wideo (play/pause, volume, fullscreen)
-    }
-  }, [src]);
 
-  return <video ref={videoRef} controls style={{ width: "100%" }} />;
-}
 ```
 
 ---
@@ -624,7 +620,7 @@ Komponencie automatycznie:
 
 **Plik:** [frontend/src/components/testChart.tsx](frontend/src/components/testChart.tsx)
 
-Wykresy wykorzystują bibliotekę Recharts — popularną bibliotekę do tworzenia responsywnych i interaktywnych wykresów w React'cie. Komponenty są pełne zautomatyzowane, tzn. automatycznie skalują się do rozmiaru kontenera i obsługują interaktywne hover'owanie.
+Wykresy wykorzystują bibliotekę Recharts — popularną bibliotekę do tworzenia responsywnych i interaktywnych wykresów w React'cie. Komponenty są pełnie zautomatyzowane, tzn. automatycznie skalują się do rozmiaru kontenera i obsługują interaktywne hover'owanie.
 
 ```typescript
 import { LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend, ResponsiveContainer } from "recharts";
@@ -646,12 +642,12 @@ export function BasicChart({ data }: { data: any[] }) {
 }
 ```
 
-Komponencie wyświetla:
+Komponent wyświetla:
 - **Czerwoną linię** (`#ef4444`) dla pojazdów wjeżdżających
 - **Zieloną linię** (`#22c55e`) dla pojazdów wyjeżdżających
-- **Siatka tła** dla lepszego odczytywania wartości
+- **Siatkę tła** dla lepszego odczytywania wartości
 - **Legendę** umożliwiającą włączanie/wyłączanie linii
-- **Tooltip** przy najechaniu myszą pokazujący dokładne wartości
+- **Tooltip** przy najechaniu kursorem pokazujący dokładne wartości
 
 Wykresy automatycznie dostosowują się do widoczności okna — na urządzeniach mobilnych zmniejszają się proporcjonalnie.
 
@@ -682,7 +678,7 @@ Pliki `.yml`:
 
 ### Kolejność wdrożenia od zera
 
-Komponent muszą być wdrażane w określonej kolejności ze względu na zależności:
+Komponenty muszą być wdrażane w określonej kolejności ze względu na zależności:
 
 ```bash
 # 1. Baza danych (wszystko inne zależy od niej)
@@ -697,16 +693,16 @@ kubectl apply -f backend/deployments/
 # 4. Frontend (końcowa aplikacja webowa)
 kubectl apply -f frontend/deployments/
 
-# 5. Cert-manager (musi istnieć ClusterIssuer zanim Ingress go referencuje)
+# 5. Cert-manager (musi istnieć ClusterIssuer zanim Ingress się do niego odniesie)
 kubectl apply -f certmanager/clusterIssuer.yml
 kubectl apply -f certmanager/ingress.yml
 ```
 
-Po wykonaniu powyższych poleceń wszystkie pody powinny być running'iem, a aplikacja powinna być dostępna pod `https://verstappi.pl`.
+Po wykonaniu powyższych poleceń wszystkie pody powinny być w stanie `Running`, a aplikacja powinna być dostępna pod `https://verstappi.pl`.
 
-### Pushing do dev
+### Development
 
-Podczas dewelopmentu chcemy szybko testować zmiany bez czekania na wdrożenie do produkcji. Poniżej opisujemy worklow dla deploymentu do środowiska dev:
+Podczas developmentu chcemy szybko testować zmiany bez czekania na wdrożenie do produkcji. Poniżej opisujemy worklow dla deploymentu do środowiska dev:
 
 Przed uruchomieniem poniższych poleceń upewnij się, że w `(backend/frontend)/deployments/deployment.yml` używasz obrazu `dev` zamiast `prod`:
 
@@ -725,25 +721,22 @@ Następnie:
 # Jeśli zmieniono strukturę deployment.yml lub zmienne środowiskowe:
 kubectl apply -f <komponent>/deployments/
 
-# Jeśli zmieniono tylko kod (nie deployment struktura):
+# Jeśli zmieniono tylko kod (nie strukturę deploymentu):
 # - Kubernetes automatycznie pobierze nowy obraz z Docker Hub (image pull policy: Always dla dev)
 # - Aby wymusić natychmiastowy restart podów:
 kubectl rollout restart deployment backend-deployment
 kubectl rollout restart deployment frontend-deployment
 
-# Sprawdzenie statusu:
-kubectl get pods
-kubectl logs deployment/backend-deployment -f
 ```
 
 Workflow dla szybkiego developmentu:
 1. Edytuj kod lokalnie
 2. Commit + push do repo
-3. `./run-makefile.sh <component>` — builds, tags i pushes obraz
-4. `kubectl rollout restart deployment <component>-deployment` — restartuje pody
+3. `./run-makefile.sh <component>`
+4. `kubectl rollout restart deployment <component>-deployment` - restartuje pody
 5. Pody pobierają nowy obraz z Docker Hub
 
-To pozwala na deployement zmian do klastra w ciągu ~30 sekund po push'ie.
+To pozwala na deployement zmian do klastra w ciągu ~30 sekund po push'u.
 
 ### Sekrety Kubernetes
 
@@ -754,21 +747,21 @@ Sekrety przechowują wrażliwe dane (hasła, tokeny) w Kubernetesie. Są automat
 Dane dostępowe do MongoDB:
 
 ```
-MONGO_INITDB_ROOT_USERNAME=admin           # użytkownik root bazy
-MONGO_INITDB_ROOT_PASSWORD=tajnehaslo123   # hasło (wymyśl silne hasło!)
+MONGO_INITDB_ROOT_USERNAME
+MONGO_INITDB_ROOT_PASSWORD
 ```
 
-Baza danych inicjalizuje się z tymi poświadczeniami przy pierwszym uruchomieniu. Backend i Detektor używają tych zmiennych do połączenia się z bazą.
+Baza danych inicjalizuje się z tymi danymi przy pierwszym uruchomieniu. Backend i Detektor używają tych zmiennych do połączenia się z bazą.
 
 **`backend-auth`** (backend/deployments/secret.yml):
 
-Token bezpieczeństwa dla Detektora:
+Token dla Detektora:
 
 ```
-DETECTOR_TOKEN=tajnehaslodetectora  # Detektor wysyła to w nagłówku X-Detector-Token
+DETECTOR_TOKEN
 ```
 
-Tylko żądania z tym tokenem będą akceptowane przez endpoint POST /traffic. Zmień to na unikalny, trudny do zgadnięcia ciąg znaków w produkcji!
+Tylko żądania z tym tokenem będą akceptowane przez endpoint POST /traffic.
 
 **`backend-app-config`** (configMap):
 
@@ -795,16 +788,10 @@ Sekcja ta opisuje jak uruchamiać komponenty lokalnie na maszynie dewelopera bez
 Backend wymaga:
 - Python 3.8+
 - Dostępu do bazy MongoDB (lokalnie lub remote)
-- Zmiennych środowiskowych skonfigurowanych
+- Skonfigurowanych zmiennych środowiskowych
 
 ```bash
 cd backend/app
-
-# Utwórz wirtualne środowisko (zalecane)
-python -m venv venv
-
-# Aktywuj venv (na Windows: venv\Scripts\activate)
-source venv/bin/activate
 
 # Zainstaluj zależności
 pip install -r requirements.txt
@@ -819,7 +806,6 @@ export DETECTOR_TOKEN=tajnehaslodetectora
 flask --app app run --port 5000
 
 # Backend powinien teraz być dostępny na http://localhost:5000
-# Spróbuj: curl -X POST http://localhost:5000/traffic ...
 ```
 
 ### Lokalne uruchomienie detektora
@@ -832,7 +818,7 @@ cd backend/detector/app
 # Zainstaluj zależności
 pip install -r requirements.txt
 
-# Opracja 1: Z czytnikiem VLC (domyślny)
+# Opracja 1: Z czytnikiem VLC (domyślnie)
 python main.py --reader vlc
 
 # Operacja 2: Z czytnikiem FFmpeg (wymaga zainstalowanego ffmpeg)
@@ -844,12 +830,6 @@ python main.py --reader ffmpeg --url https://kamera.example.com/stream.m3u8
 
 > Model `yolov8m.pt` (~52 MB) musi znajdować się w katalogu roboczym lub zostanie automatycznie pobrany przez bibliotekę `ultralytics` przy pierwszym uruchomieniu (zajmie to ~1 minutę).
 
-**Troubleshooting:**
-
-- **`No GPU found`** — Upewnij się że masz zainstalowany NVIDIA Driver i CUDA toolkit. Na CPU Detektor będzie pracował <1 FPS.
-- **`FFmpeg not found`** — Zainstaluj ffmpeg: `apt-get install ffmpeg` (Linux) lub pobierz z ffmpeg.org (Windows)
-- **`Connection refused`** — Upewnij się że Backend słucha na `http://localhost:5000` lub zmień URL w Detektorem.
-
 ### Lokalne uruchomienie frontendu
 
 Frontend jest aplikacją Next.js, wymaga Node.js 16+.
@@ -860,7 +840,7 @@ cd frontend
 # Zainstaluj zależności
 npm install
 
-# Uruchom dev serwer (z hot reload'em)
+# Uruchom dev serwer
 npm run dev
 
 # Frontend powinien być dostępny na http://localhost:3000
@@ -869,7 +849,7 @@ npm run dev
 
 **Pliki konfiguracyjne:**
 
-- **`.env.local`** — zmienne środowiskowe lokalne (nie commituj do repo!)
+- **`.env.local`** — zmienne środowiskowe lokalne
   ```
   NEXT_PUBLIC_API_URL=http://localhost:5000/api
   NEXT_PUBLIC_KEYCLOAK_URL=http://localhost:8080
@@ -877,12 +857,6 @@ npm run dev
 
 - **`next.config.ts`** — konfiguracja Next.js (rewrites, redirects, itp.)
 - **`tsconfig.json`** — konfiguracja TypeScript compiler'a
-
-**Debugging:**
-
-- Otwórz DevTools (F12) aby zobaczyć logi konsolowe i network'owe
-- Sprawdzaj zakładkę Network aby widzieć żądania do backendu
-- Next.js dev serwer wyświetla błędy kompilacji bezpośrednio w przeglądarce
 
 ### Budowanie obrazów Docker
 
@@ -901,13 +875,6 @@ docker push underwoodsteam/dev-frontend:latest
 docker build -t underwoodsteam/dev-detector:latest backend/detector/
 docker push underwoodsteam/dev-detector:latest
 ```
-
-**Uwagi:**
-
-- Zmień `dev` na `prod` dla obrazów produkcyjnych
-- `docker push` wymaga zalogowania w Docker Hub: `docker login`
-- Każdy `docker build` pobiera świeżą kopię kodu z repo (jeśli używasz GitHub Actions)
-- Tag `:latest` oznacza najnowszą wersję — zmień na konkretny numer wersji dla produkcji
 
 ---
 
@@ -953,11 +920,3 @@ Poniżej kompletna lista technologii użytych w projekcie Verstappi.pl, z krótk
 | **Ingress**           | NGINX Ingress Controller     | —                   | Reverse proxy, routing URL, load balancing |
 | **TLS/HTTPS**         | cert-manager + Let's Encrypt | —                   | Automatyczne certyfikaty, bezpłatne, odnawianie co 90 dni |
 | **Hosting**           | OVH VPS                      | —                   | Niezawodny host, dedykowany IP, wsparcie |
-
-**Dlaczego takie wybory?**
-
-- **YOLOv8**: Najlepsza wydajność dla real-time detection na GPU, aktywnie rozwijana
-- **MongoDB**: Time-series data (pomiary co 10 minut) naturalnie pasuje do bazy dokumentów
-- **Next.js + React**: Szybki development, bogatość bibliotek, duża społeczność
-- **Kubernetes**: Produkcyjne wdrażanie, elastyczność, odporność na awarie
-- **Keycloak**: Centralne zarządzanie dostępem, gotowy do przyszłych rozszerzeń (LDAP, SAML)
